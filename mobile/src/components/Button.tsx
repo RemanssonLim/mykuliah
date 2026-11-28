@@ -43,7 +43,7 @@ const VARIANTS: Record<
     border: colors.primarySoft,
     text: colors.primary,
     icon: colors.primary,
-    pressed: '#DBEAFE',
+    pressed: colors.primaryBorder,
   },
   ghost: {
     background: 'transparent',

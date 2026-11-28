@@ -3,15 +3,17 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { CategoryBadge, StatusBadge } from '@/components/Badge';
 import { Txt } from '@/components/Txt';
-import { getCourse } from '@/data/courses';
-import { colors, radius, shadow, spacing, statusMeta } from '@/theme';
+import { COURSES } from '@/data/courses';
+import { useCourseStore } from '@/store/CourseProvider';
+import { colors, radius, shadow, spacing } from '@/theme';
 import type { Task } from '@/types';
 import { deadlineInfo, type DeadlineTone } from '@/utils/date';
 
 const TONE_META: Record<DeadlineTone, { color: string; soft: string }> = {
   overdue: { color: colors.danger, soft: colors.dangerSoft },
-  today: { color: colors.warning, soft: colors.warningSoft },
-  soon: { color: colors.primary, soft: colors.primarySoft },
+  urgent: { color: colors.danger, soft: colors.dangerSoft },
+  today: { color: colors.textSoft, soft: colors.surfaceAlt },
+  soon: { color: colors.textSoft, soft: colors.surfaceAlt },
   normal: { color: colors.muted, soft: colors.surfaceAlt },
   done: { color: colors.success, soft: colors.successSoft },
 };
@@ -19,15 +21,14 @@ const TONE_META: Record<DeadlineTone, { color: string; soft: string }> = {
 interface TaskCardProps {
   task: Task;
   onPress: () => void;
-  onToggleStatus?: () => void;
   compact?: boolean;
 }
 
-export function TaskCard({ task, onPress, onToggleStatus, compact = false }: TaskCardProps) {
-  const course = getCourse(task.courseId);
+export function TaskCard({ task, onPress, compact = false }: TaskCardProps) {
+  const { courses } = useCourseStore();
+  const course = courses.find((item) => item.id === task.courseId) ?? COURSES[0];
   const due = deadlineInfo(task.deadline, task.status);
   const tone = TONE_META[due.tone];
-  const status = statusMeta[task.status];
   const done = task.status === 'selesai';
 
   return (
@@ -40,33 +41,9 @@ export function TaskCard({ task, onPress, onToggleStatus, compact = false }: Tas
         pressed && styles.pressed,
       ]}
     >
-      <View style={[styles.accent, { backgroundColor: course.color }]} />
+      <View style={[styles.accent, { backgroundColor: colors.primary }]} />
       <View style={styles.body}>
         <View style={styles.topRow}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={
-              done ? 'Tandai belum selesai' : 'Tandai selesai'
-            }
-            hitSlop={10}
-            onPress={(event) => {
-              event.stopPropagation();
-              onToggleStatus?.();
-            }}
-            style={[
-              styles.check,
-              {
-                borderColor: done ? status.dot : colors.borderStrong,
-                backgroundColor: done ? status.dot : colors.surface,
-              },
-            ]}
-          >
-            {done ? <Ionicons name="checkmark" size={14} color={colors.white} /> : null}
-            {task.status === 'proses' ? (
-              <View style={[styles.progressDot, { backgroundColor: status.dot }]} />
-            ) : null}
-          </Pressable>
-
           <View style={styles.main}>
             <Txt
               variant="bodySemibold"
@@ -77,7 +54,7 @@ export function TaskCard({ task, onPress, onToggleStatus, compact = false }: Tas
               {task.title}
             </Txt>
             <View style={styles.metaRow}>
-              <View style={[styles.courseDot, { backgroundColor: course.color }]} />
+              <View style={[styles.courseDot, { backgroundColor: colors.primary }]} />
               <Txt variant="tiny" color={colors.muted} numberOfLines={1} style={styles.courseName}>
                 {course.name}
               </Txt>
@@ -91,11 +68,11 @@ export function TaskCard({ task, onPress, onToggleStatus, compact = false }: Tas
         <View style={[styles.bottomRow, compact && styles.bottomRowCompact]}>
           <View style={[styles.deadline, { backgroundColor: tone.soft }]}>
             <Ionicons
-              name={due.tone === 'overdue' ? 'alert-circle' : 'calendar-outline'}
+              name={due.tone === 'overdue' || due.tone === 'urgent' ? 'alert-circle' : 'calendar-outline'}
               size={12}
               color={tone.color}
             />
-            <Txt variant="tiny" color={tone.color}>
+            <Txt variant="tiny" color={tone.color} numberOfLines={1}>
               {due.label}
             </Txt>
           </View>
@@ -136,21 +113,7 @@ const styles = StyleSheet.create({
   topRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: spacing.md,
-  },
-  check: {
-    width: 22,
-    height: 22,
-    borderRadius: radius.pill,
-    borderWidth: 1.6,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 1,
-  },
-  progressDot: {
-    width: 8,
-    height: 8,
-    borderRadius: radius.pill,
+    gap: spacing.sm,
   },
   main: {
     flex: 1,
@@ -175,10 +138,11 @@ const styles = StyleSheet.create({
   },
   bottomRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: spacing.sm,
-    paddingLeft: 34,
+    gap: 8,
+    paddingLeft: 0,
   },
   bottomRowCompact: {
     justifyContent: 'flex-start',
@@ -187,6 +151,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
+    maxWidth: '100%',
     borderRadius: radius.pill,
     paddingHorizontal: 8,
     paddingVertical: 3,

@@ -9,8 +9,8 @@ export const COURSES: Course[] = [
     room: 'R. 301',
     day: 'Senin',
     time: '10.00–11.40',
-    color: '#2563EB',
-    softColor: '#EFF6FF',
+    color: '#46515D',
+    softColor: '#F0F2F4',
   },
   {
     id: 'lab-pemweb',
@@ -20,8 +20,8 @@ export const COURSES: Course[] = [
     room: 'Lab. R-204',
     day: 'Rabu',
     time: '08.00–09.40',
-    color: '#0891B2',
-    softColor: '#ECFEFF',
+    color: '#65786A',
+    softColor: '#EFF3EF',
   },
   {
     id: 'basisdata',
@@ -31,8 +31,8 @@ export const COURSES: Course[] = [
     room: 'R. 203',
     day: 'Kamis',
     time: '13.00–14.40',
-    color: '#7C3AED',
-    softColor: '#F5F3FF',
+    color: '#8A7047',
+    softColor: '#F4F0E8',
   },
   {
     id: 'lab-basisdata',
@@ -42,8 +42,8 @@ export const COURSES: Course[] = [
     room: 'Lab. R-205',
     day: 'Jumat',
     time: '10.00–11.40',
-    color: '#C026D3',
-    softColor: '#FDF4FF',
+    color: '#586F87',
+    softColor: '#EFF2F5',
   },
   {
     id: 'algoritma',
@@ -53,8 +53,8 @@ export const COURSES: Course[] = [
     room: 'R. 302',
     day: 'Selasa',
     time: '08.00–09.40',
-    color: '#16A34A',
-    softColor: '#F0FDF4',
+    color: '#705F70',
+    softColor: '#F3F0F3',
   },
   {
     id: 'bing',
@@ -64,8 +64,8 @@ export const COURSES: Course[] = [
     room: 'R. 105',
     day: 'Rabu',
     time: '13.00–14.40',
-    color: '#EA580C',
-    softColor: '#FFF7ED',
+    color: '#68717B',
+    softColor: '#F1F2F4',
   },
 ];
 

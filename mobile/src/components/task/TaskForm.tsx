@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import DateTimePicker, {
   type DateTimePickerEvent,
 } from '@react-native-community/datetimepicker';
+import * as DocumentPicker from 'expo-document-picker';
 import { StatusBar } from 'expo-status-bar';
 import { useRouter } from 'expo-router';
 import { useState, type ComponentProps } from 'react';
@@ -21,9 +22,12 @@ import { Card } from '@/components/Card';
 import { FormField } from '@/components/FormField';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Txt } from '@/components/Txt';
+import { useToast } from '@/components/ToastProvider';
 import { COURSES } from '@/data/courses';
-import { categoryMeta, colors, fonts, radius, spacing, statusMeta } from '@/theme';
-import type { Task, TaskCategory, TaskDraft, TaskStatus } from '@/types';
+import { useCourseStore } from '@/store/CourseProvider';
+import { useScheduleStore } from '@/store/ScheduleProvider';
+import { categoryMeta, colors, fonts, radius, spacing } from '@/theme';
+import type { Task, TaskAttachment, TaskCategory, TaskDraft } from '@/types';
 import { formatDateLong, formatTime } from '@/utils/date';
 
 type Mode = 'create' | 'edit';
@@ -35,7 +39,7 @@ interface TaskFormProps {
 }
 
 const CATEGORIES: TaskCategory[] = ['harian', 'pr', 'proyek', 'jobsheet'];
-const STATUSES: TaskStatus[] = ['belum', 'proses', 'selesai'];
+const MAX_ATTACHMENT_BYTES = 25 * 1024 * 1024;
 
 function defaultDeadline(): Date {
   const date = new Date();
@@ -51,12 +55,17 @@ function withTime(base: Date, hour: number, minute: number): Date {
 }
 
 export function TaskForm({ mode, initial, onSubmit }: TaskFormProps) {
+  const { courses } = useCourseStore();
+  const { schedules } = useScheduleStore();
+  const { showToast } = useToast();
   const router = useRouter();
   const [title, setTitle] = useState(initial?.title ?? '');
   const [description, setDescription] = useState(initial?.description ?? '');
+  const [targetClass, setTargetClass] = useState(initial?.targetClass ?? '');
+  const [attachments, setAttachments] = useState<TaskAttachment[]>(initial?.attachments ?? []);
   const [courseId, setCourseId] = useState(initial?.courseId ?? 'pemweb');
+  const [labScheduleId, setLabScheduleId] = useState(initial?.labScheduleId ?? '');
   const [category, setCategory] = useState<TaskCategory>(initial?.category ?? 'harian');
-  const [status, setStatus] = useState<TaskStatus>(initial?.status ?? 'belum');
   const [deadline, setDeadline] = useState<Date>(
     initial ? new Date(initial.deadline) : defaultDeadline(),
   );
@@ -64,6 +73,7 @@ export function TaskForm({ mode, initial, onSubmit }: TaskFormProps) {
   const [showTime, setShowTime] = useState(false);
   const [focused, setFocused] = useState<'title' | 'description' | null>(null);
   const [errors, setErrors] = useState<{ title?: string; deadline?: string }>({});
+  const relatedSchedules = schedules.filter((schedule) => schedule.courseId === courseId).sort((a, b) => a.moduleNo - b.moduleNo || a.startTime.localeCompare(b.startTime));
 
   const handleDateChange = (event: DateTimePickerEvent, selected?: Date) => {
     setShowDate(false);
@@ -90,6 +100,22 @@ export function TaskForm({ mode, initial, onSubmit }: TaskFormProps) {
     setErrors((current) => ({ ...current, deadline: undefined }));
   };
 
+  const pickAttachments = async () => {
+    try {
+      const result = await DocumentPicker.getDocumentAsync({ type: '*/*', multiple: true, copyToCacheDirectory: true });
+      if (result.canceled) return;
+      const accepted: TaskAttachment[] = [];
+      const tooLarge: string[] = [];
+      for (const asset of result.assets) {
+        if ((asset.size ?? 0) > MAX_ATTACHMENT_BYTES) { tooLarge.push(asset.name); continue; }
+        if (attachments.some((item) => item.uri === asset.uri) || accepted.some((item) => item.uri === asset.uri)) continue;
+        accepted.push({ id: `attachment-${Date.now().toString(36)}-${accepted.length}`, name: asset.name, uri: asset.uri, size: asset.size, mimeType: asset.mimeType });
+      }
+      if (tooLarge.length) showToast(`${tooLarge.length} berkas melebihi batas ukuran 25 MB.`, 'error');
+      setAttachments((current) => [...current, ...accepted]);
+    } catch { showToast('Berkas tidak dapat dibuka.', 'error'); }
+  };
+
   const handleSubmit = () => {
     const nextErrors: { title?: string; deadline?: string } = {};
     if (title.trim().length < 3) {
@@ -106,10 +132,13 @@ export function TaskForm({ mode, initial, onSubmit }: TaskFormProps) {
     onSubmit({
       title: title.trim(),
       description: description.trim(),
+      targetClass: targetClass.trim() || undefined,
+      attachments,
       courseId,
+      labScheduleId: labScheduleId || undefined,
       category,
       deadline: deadline.toISOString(),
-      status,
+      status: initial?.status ?? 'belum',
     });
   };
 
@@ -159,12 +188,12 @@ export function TaskForm({ mode, initial, onSubmit }: TaskFormProps) {
 
             <FormField label="Mata kuliah" required>
               <View style={styles.courseGrid}>
-                {COURSES.map((item) => {
+                {(courses.length ? courses : COURSES).map((item) => {
                   const active = item.id === courseId;
                   return (
                     <Pressable
                       key={item.id}
-                      onPress={() => setCourseId(item.id)}
+                      onPress={() => { setCourseId(item.id); if (!schedules.some((schedule) => schedule.id === labScheduleId && schedule.courseId === item.id)) setLabScheduleId(''); }}
                       style={[
                         styles.courseOption,
                         active && {
@@ -228,6 +257,19 @@ export function TaskForm({ mode, initial, onSubmit }: TaskFormProps) {
                     </Pressable>
                   );
                 })}
+              </View>
+            </FormField>
+
+            <FormField label="Pertemuan terkait (opsional)" hint="Pilih sesi jadwal yang menjadi acuan tugas ini.">
+              <View style={styles.scheduleChoices}>
+                <Pressable onPress={() => setLabScheduleId('')} style={[styles.scheduleChoice, !labScheduleId && styles.scheduleChoiceActive]}>
+                  <Txt variant="tiny" color={!labScheduleId ? colors.primary : colors.textSoft}>Tanpa pertemuan</Txt>
+                </Pressable>
+                {relatedSchedules.map((schedule) => <Pressable key={schedule.id} onPress={() => setLabScheduleId(schedule.id)} style={[styles.scheduleChoice, labScheduleId === schedule.id && styles.scheduleChoiceActive]}>
+                  <Txt variant="tiny" color={labScheduleId === schedule.id ? colors.primary : colors.textSoft} numberOfLines={2}>Pertemuan {schedule.moduleNo}: {schedule.moduleTitle}</Txt>
+                  <Txt variant="tiny" color={colors.muted}>{schedule.dayOfWeek} · {schedule.startTime}</Txt>
+                </Pressable>)}
+                {relatedSchedules.length === 0 ? <Txt variant="tiny" color={colors.muted}>Belum ada jadwal untuk mata kuliah ini.</Txt> : null}
               </View>
             </FormField>
 
@@ -318,31 +360,19 @@ export function TaskForm({ mode, initial, onSubmit }: TaskFormProps) {
               />
             </FormField>
 
-            {mode === 'edit' ? (
-              <FormField label="Status pengerjaan">
-                <View style={styles.statusRow}>
-                  {STATUSES.map((item) => {
-                    const meta = statusMeta[item];
-                    const active = item === status;
-                    return (
-                      <Pressable
-                        key={item}
-                        onPress={() => setStatus(item)}
-                        style={[
-                          styles.statusOption,
-                          active && { borderColor: meta.dot, backgroundColor: meta.soft },
-                        ]}
-                      >
-                        <View style={[styles.statusDot, { backgroundColor: meta.dot }]} />
-                        <Txt variant="tiny" color={active ? meta.color : colors.muted}>
-                          {meta.label}
-                        </Txt>
-                      </Pressable>
-                    );
-                  })}
-                </View>
-              </FormField>
-            ) : null}
+            <FormField label="Target kelas (opsional)" hint="Kosongkan jika tugas berlaku untuk semua kelas.">
+              <TextInput value={targetClass} onChangeText={setTargetClass} placeholder="Contoh: 3TIMA" placeholderTextColor={colors.mutedLight} style={styles.input} maxLength={40} />
+            </FormField>
+
+            <FormField label="Lampiran dosen" hint="Pilih berkas instruksi atau bahan ajar, maksimal 25 MB per berkas.">
+              <Button label="Pilih berkas" variant="soft" icon="attach-outline" onPress={() => void pickAttachments()} />
+              {attachments.map((attachment) => <View key={attachment.id} style={styles.attachment}>
+                <Ionicons name="document-text-outline" size={17} color={colors.primary} />
+                <View style={styles.attachmentCopy}><Txt variant="captionMedium" numberOfLines={1}>{attachment.name}</Txt><Txt variant="tiny" color={colors.muted}>{attachment.size ? `${(attachment.size / 1024 / 1024).toFixed(1)} MB` : 'Berkas lokal'}</Txt></View>
+                <Pressable accessibilityLabel={`Hapus lampiran ${attachment.name}`} onPress={() => setAttachments((items) => items.filter((item) => item.id !== attachment.id))} style={styles.removeAttachment}><Ionicons name="close" size={16} color={colors.muted} /></Pressable>
+              </View>)}
+            </FormField>
+
           </Card>
 
           <View style={styles.preview}>
@@ -438,6 +468,9 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: spacing.sm,
   },
+  scheduleChoices: { gap: 6 },
+  scheduleChoice: { gap: 2, paddingHorizontal: 10, paddingVertical: 8, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, backgroundColor: colors.surface },
+  scheduleChoiceActive: { borderColor: colors.primaryBorder, backgroundColor: colors.primarySoft },
   categoryOption: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -509,27 +542,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 5,
   },
-  statusRow: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-  },
-  statusOption: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    height: 40,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-  },
-  statusDot: {
-    width: 7,
-    height: 7,
-    borderRadius: radius.pill,
-  },
+  attachment: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 50, paddingHorizontal: 10, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
+  attachmentCopy: { flex: 1, gap: 2 },
+  removeAttachment: { width: 30, height: 30, alignItems: 'center', justifyContent: 'center' },
   preview: {
     flexDirection: 'row',
     alignItems: 'flex-start',
