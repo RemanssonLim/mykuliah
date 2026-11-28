@@ -1,7 +1,4 @@
 node_modules/
-dist/
-dist-server/
-uploads/*
 !uploads/.gitkeep
 .env
 *.log
