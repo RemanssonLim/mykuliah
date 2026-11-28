@@ -1,5 +1,4 @@
 import { Ionicons } from '@expo/vector-icons';
-import * as Haptics from 'expo-haptics';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import {
@@ -17,42 +16,54 @@ import { EmptyState } from '@/components/EmptyState';
 import { FilterChips, type FilterChipItem } from '@/components/FilterChips';
 import { TaskCard } from '@/components/TaskCard';
 import { Txt } from '@/components/Txt';
-import { useToast } from '@/components/ToastProvider';
-import { COURSES, getCourse } from '@/data/courses';
+import { COURSES } from '@/data/courses';
+import { useCourseStore } from '@/store/CourseProvider';
 import { useTaskStore } from '@/store/TaskProvider';
+import { useProfileStore } from '@/store/ProfileProvider';
+import { useSubmissions } from '@/store/SubmissionProvider';
 import { colors, fonts, radius, spacing } from '@/theme';
-import type { StatusFilter, TaskStatus } from '@/types';
+import type { StatusFilter } from '@/types';
 
-function nextStatus(status: TaskStatus): TaskStatus {
-  if (status === 'belum') return 'proses';
-  if (status === 'proses') return 'selesai';
-  return 'belum';
+function isStatusFilter(value?: string): value is StatusFilter {
+  return value === 'semua' || value === 'belum' || value === 'proses' || value === 'selesai';
 }
 
 export default function TasksScreen() {
   const router = useRouter();
-  const params = useLocalSearchParams<{ courseId?: string }>();
-  const { tasks, setStatus: updateTaskStatus } = useTaskStore();
-  const { showToast } = useToast();
+  const params = useLocalSearchParams<{ courseId?: string; status?: string }>();
+  const { tasks } = useTaskStore();
+  const { courses } = useCourseStore();
+  const { profile } = useProfileStore();
+  const { forStudent } = useSubmissions();
   const [search, setSearch] = useState('');
-  const [status, setStatusFilter] = useState<StatusFilter>('semua');
+  const [status, setStatusFilter] = useState<StatusFilter>(isStatusFilter(params.status) ? params.status : 'semua');
   const [courseId, setCourseId] = useState<string>(params.courseId ?? 'semua');
 
   useEffect(() => {
     if (params.courseId) setCourseId(params.courseId);
   }, [params.courseId]);
 
+  useEffect(() => {
+    if (isStatusFilter(params.status)) setStatusFilter(params.status);
+  }, [params.status]);
+
   const baseTasks = useMemo(() => {
     const keyword = search.trim().toLowerCase();
     return tasks.filter((task) => {
+      if (profile.role === 'mahasiswa' && task.targetClass && task.targetClass !== profile.className) return false;
       const matchCourse = courseId === 'semua' || task.courseId === courseId;
       if (!matchCourse) return false;
       if (!keyword) return true;
-      const course = getCourse(task.courseId);
+      const course = courses.find((item) => item.id === task.courseId) ?? COURSES[0];
       const haystack = `${task.title} ${task.description} ${course.name} ${task.category}`.toLowerCase();
       return haystack.includes(keyword);
+    }).map((task) => {
+      if (profile.role !== 'mahasiswa') return task;
+      const submission = forStudent(task.id, profile.id);
+      if (!submission) return task;
+      return { ...task, status: submission.status === 'completed' ? 'selesai' as const : 'proses' as const };
     });
-  }, [tasks, courseId, search]);
+  }, [tasks, courseId, search, courses, profile, forStudent]);
 
   const filtered = useMemo(
     () =>
@@ -79,17 +90,7 @@ export default function TasksScreen() {
     { key: 'selesai', label: 'Selesai', count: counts.selesai },
   ];
 
-  const activeCourse = courseId === 'semua' ? null : getCourse(courseId);
-
-  const toggleStatus = (id: string, current: TaskStatus) => {
-    const next = nextStatus(current);
-    updateTaskStatus(id, next);
-    void Haptics.selectionAsync();
-    showToast(
-      next === 'selesai' ? 'Tugas ditandai selesai.' : `Status diubah menjadi ${next}.`,
-      next === 'selesai' ? 'success' : 'info',
-    );
-  };
+  const activeCourse = courseId === 'semua' ? null : courses.find((item) => item.id === courseId) ?? COURSES[0];
 
   const resetFilter = () => {
     setSearch('');
@@ -97,9 +98,37 @@ export default function TasksScreen() {
     setCourseId('semua');
   };
 
+  if (profile.role === 'dosen') {
+    return <AppScreen>
+      <View style={styles.headerCopy}><Txt variant="h1">Pengelolaan tugas</Txt><Txt variant="caption" color={colors.muted} style={styles.subtitle}>Kelola broadcast dan penilaian kelas yang Anda ampu.</Txt></View>
+      <View style={styles.roleActions}>
+        <Button label="Buka broadcast tugas" icon="megaphone-outline" fullWidth onPress={() => router.push('/lecturer')} />
+        <Button label="Buka penilaian" variant="soft" icon="clipboard-outline" fullWidth onPress={() => router.push('/grading')} />
+      </View>
+      <Txt variant="h3" style={styles.roleSection}>Tugas terbaru · {tasks.length}</Txt>
+      {filtered.slice(0, 12).map((task) => <TaskCard key={task.id} task={task} onPress={() => router.push(`/task/${task.id}`)} />)}
+      {tasks.length === 0 ? <Card><EmptyState title="Belum ada tugas" description="Tugas yang dibuat akan muncul di sini." /></Card> : null}
+    </AppScreen>;
+  }
+
+  if (profile.role === 'admin') {
+    const tools = [
+      { label: 'Pengguna dan master data', description: 'Data pengguna, kategori, dan aktivitas', icon: 'people-outline' as const, path: '/admin-local' },
+      { label: 'Mata kuliah', description: 'Daftar serta pengelolaan kelas', icon: 'book-outline' as const, path: '/course-manage' },
+      { label: 'Pengumuman', description: 'Informasi yang tersimpan lokal', icon: 'megaphone-outline' as const, path: '/announcements' },
+      { label: 'Jadwal', description: 'Jadwal kelas pada perangkat ini', icon: 'calendar-outline' as const, path: '/schedule-manage' },
+    ];
+    return <AppScreen>
+      <View style={styles.headerCopy}><Txt variant="h1">Data aplikasi</Txt><Txt variant="caption" color={colors.muted} style={styles.subtitle}>Kelola data aplikasi yang tersimpan lokal.</Txt></View>
+      <View style={styles.roleActions}>{tools.map((tool) => <Pressable key={tool.label} onPress={() => router.push(tool.path as never)}><Card style={styles.roleTool}><View style={styles.menuIcon}><Ionicons name={tool.icon} size={19} color={colors.primary} /></View><View style={styles.roleToolCopy}><Txt variant="bodySemibold">{tool.label}</Txt><Txt variant="tiny" color={colors.muted}>{tool.description}</Txt></View><Ionicons name="chevron-forward" size={17} color={colors.muted} /></Card></Pressable>)}</View>
+      <Txt variant="h3" style={styles.roleSection}>Data tugas · {tasks.length}</Txt>
+      <View style={styles.taskList}>{tasks.slice(0, 6).map((task) => <TaskCard key={task.id} task={task} onPress={() => router.push(`/task/${task.id}`)} />)}</View>
+    </AppScreen>;
+  }
+
   return (
     <View style={styles.root}>
-      <AppScreen bottomPadding={24}>
+      <AppScreen bottomPadding={120}>
         <View style={styles.header}>
           <View style={styles.headerCopy}>
             <Txt variant="h1">Tugas & PR</Txt>
@@ -107,13 +136,6 @@ export default function TasksScreen() {
               Lihat instruksi, pantau status, dan kumpulkan hasil pekerjaan Anda.
             </Txt>
           </View>
-          <Button
-            label="Tambah Tugas"
-            variant="soft"
-            size="sm"
-            icon="add-outline"
-            onPress={() => router.push('/task/new')}
-          />
         </View>
 
         <View style={styles.searchWrap}>
@@ -164,7 +186,7 @@ export default function TasksScreen() {
               Semua Matkul
             </Txt>
           </Pressable>
-          {COURSES.map((course) => {
+          {courses.map((course) => {
             const active = courseId === course.id;
             return (
               <Pressable
@@ -218,7 +240,6 @@ export default function TasksScreen() {
                 key={task.id}
                 task={task}
                 onPress={() => router.push(`/task/${task.id}`)}
-                onToggleStatus={() => toggleStatus(task.id, task.status)}
               />
             ))}
           </View>
@@ -299,4 +320,9 @@ const styles = StyleSheet.create({
   taskList: {
     gap: spacing.sm,
   },
+  roleActions: { gap: spacing.sm, marginTop: spacing.lg, marginBottom: spacing.xl },
+  roleSection: { marginBottom: spacing.md },
+  roleTool: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  roleToolCopy: { flex: 1, gap: 3 },
+  menuIcon: { width: 38, height: 38, borderRadius: radius.md, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
 });

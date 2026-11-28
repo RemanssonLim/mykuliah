@@ -12,6 +12,8 @@ import {
 import { buildSeedTasks } from '@/data/seedTasks';
 import type { Task, TaskDraft, TaskStats, TaskStatus } from '@/types';
 import { isSameDay } from '@/utils/date';
+import { useActivity } from '@/store/ActivityProvider';
+import { useSubmissions } from '@/store/SubmissionProvider';
 
 const STORAGE_KEY = '@kuliahku/tasks/v1';
 
@@ -23,9 +25,9 @@ interface TaskContextValue {
   todayTasks: Task[];
   addTask: (draft: TaskDraft) => string;
   updateTask: (id: string, patch: Partial<TaskDraft>) => void;
+  gradeTask: (id: string, score: string, feedback: string) => void;
   setStatus: (id: string, status: TaskStatus) => void;
   deleteTask: (id: string) => void;
-  resetData: () => void;
   getTask: (id: string) => Task | undefined;
   tasksForCourse: (courseId: string) => Task[];
 }
@@ -43,6 +45,8 @@ function makeId(): string {
 export function TaskProvider({ children }: { children: ReactNode }) {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [hydrated, setHydrated] = useState(false);
+  const { addActivity } = useActivity();
+  const { deleteForTask } = useSubmissions();
 
   useEffect(() => {
     let mounted = true;
@@ -86,8 +90,9 @@ export function TaskProvider({ children }: { children: ReactNode }) {
       updatedAt: now,
     };
     setTasks((current) => [task, ...current]);
+    addActivity('Tugas dibuat', task.title);
     return task.id;
-  }, []);
+  }, [addActivity]);
 
   const updateTask = useCallback((id: string, patch: Partial<TaskDraft>) => {
     setTasks((current) =>
@@ -95,7 +100,15 @@ export function TaskProvider({ children }: { children: ReactNode }) {
         task.id === id ? { ...task, ...patch, updatedAt: new Date().toISOString() } : task,
       ),
     );
-  }, []);
+    addActivity('Tugas diperbarui', id);
+  }, [addActivity]);
+
+  const gradeTask = useCallback((id: string, score: string, feedback: string) => {
+    setTasks((current) => current.map((task) => task.id === id
+      ? { ...task, score, feedback, updatedAt: new Date().toISOString() }
+      : task));
+    addActivity('Penilaian disimpan', id);
+  }, [addActivity]);
 
   const setStatus = useCallback((id: string, status: TaskStatus) => {
     setTasks((current) =>
@@ -103,15 +116,14 @@ export function TaskProvider({ children }: { children: ReactNode }) {
         task.id === id ? { ...task, status, updatedAt: new Date().toISOString() } : task,
       ),
     );
-  }, []);
+    addActivity('Status tugas berubah', `${id} · ${status}`);
+  }, [addActivity]);
 
   const deleteTask = useCallback((id: string) => {
     setTasks((current) => current.filter((task) => task.id !== id));
-  }, []);
-
-  const resetData = useCallback(() => {
-    setTasks(buildSeedTasks());
-  }, []);
+    deleteForTask(id);
+    addActivity('Tugas dihapus', id);
+  }, [addActivity, deleteForTask]);
 
   const getTask = useCallback((id: string) => tasks.find((task) => task.id === id), [tasks]);
 
@@ -165,9 +177,9 @@ export function TaskProvider({ children }: { children: ReactNode }) {
       todayTasks,
       addTask,
       updateTask,
+      gradeTask,
       setStatus,
       deleteTask,
-      resetData,
       getTask,
       tasksForCourse,
     }),
@@ -179,9 +191,9 @@ export function TaskProvider({ children }: { children: ReactNode }) {
       todayTasks,
       addTask,
       updateTask,
+      gradeTask,
       setStatus,
       deleteTask,
-      resetData,
       getTask,
       tasksForCourse,
     ],

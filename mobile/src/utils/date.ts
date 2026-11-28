@@ -38,6 +38,10 @@ export function formatDateShort(value: string | Date): string {
   return `${date.getDate()} ${MONTH_SHORT[date.getMonth()]}`;
 }
 
+export function formatDateTime(value: string | Date): string {
+  return `${formatDateShort(value)} · ${formatTime(value)}`;
+}
+
 export function formatDateNumeric(value: string | Date): string {
   const date = toDate(value);
   return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()}`;
@@ -68,7 +72,7 @@ export function diffInDays(a: string | Date, b: string | Date): number {
   return Math.round(ms / 86_400_000);
 }
 
-export type DeadlineTone = 'overdue' | 'today' | 'soon' | 'normal' | 'done';
+export type DeadlineTone = 'overdue' | 'urgent' | 'today' | 'soon' | 'normal' | 'done';
 
 export interface DeadlineInfo {
   label: string;
@@ -87,6 +91,10 @@ export function deadlineInfo(deadline: string, status?: string): DeadlineInfo {
 
   if (due.getTime() < now.getTime() && dayDiff <= 0) {
     return { label: `Terlambat · ${formatTime(due)}`, short: 'Terlambat', tone: 'overdue' };
+  }
+  const minutesLeft = Math.ceil((due.getTime() - now.getTime()) / 60_000);
+  if (minutesLeft <= 20) {
+    return { label: `${Math.max(1, minutesLeft)} menit lagi`, short: `${Math.max(1, minutesLeft)} mnt`, tone: 'urgent' };
   }
   if (dayDiff === 0) {
     return { label: `Hari ini · ${formatTime(due)}`, short: 'Hari ini', tone: 'today' };

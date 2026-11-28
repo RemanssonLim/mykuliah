@@ -1,9 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
 
+import { useProfileStore } from '@/store/ProfileProvider';
 import { colors, fonts } from '@/theme';
 
 export default function TabsLayout() {
+  const { profile } = useProfileStore();
+  const role = profile.role ?? 'mahasiswa';
   return (
     <Tabs
       screenOptions={{
@@ -35,13 +38,22 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="tasks"
         options={{
-          title: 'Tugas',
+          title: role === 'admin' ? 'Data' : role === 'dosen' ? 'Pengajar' : 'Tugas',
           tabBarIcon: ({ color, focused }) => (
             <Ionicons
-              name={focused ? 'checkbox' : 'checkbox-outline'}
+              name={role === 'admin' ? (focused ? 'settings' : 'settings-outline') : focused ? 'checkbox' : 'checkbox-outline'}
               size={22}
               color={String(color)}
             />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="courses"
+        options={{
+          title: role === 'admin' ? 'Kelas' : 'Mata Kuliah',
+          tabBarIcon: ({ color, focused }) => (
+            <Ionicons name={focused ? 'book' : 'book-outline'} size={22} color={String(color)} />
           ),
         }}
       />

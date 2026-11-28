@@ -7,11 +7,28 @@ export interface Course {
   name: string;
   short: string;
   lecturer: string;
+  category?: string;
+  semesterCode?: string;
+  credits?: number;
+  isLab?: boolean;
+  needsValidation?: boolean;
   room: string;
   day: string;
   time: string;
   color: string;
   softColor: string;
+}
+
+export interface Schedule {
+  id: string;
+  courseId: string;
+  moduleNo: number;
+  moduleTitle: string;
+  dayOfWeek: string;
+  startTime: string;
+  endTime: string;
+  room: string;
+  targetClass?: string;
 }
 
 export interface Task {
@@ -20,10 +37,23 @@ export interface Task {
   description: string;
   courseId: string;
   category: TaskCategory;
+  targetClass?: string;
+  labScheduleId?: string;
+  attachments?: TaskAttachment[];
   deadline: string;
   status: TaskStatus;
+  score?: string;
+  feedback?: string;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface TaskAttachment {
+  id: string;
+  name: string;
+  uri: string;
+  size?: number;
+  mimeType?: string;
 }
 
 export type TaskDraft = Omit<Task, 'id' | 'createdAt' | 'updatedAt'>;

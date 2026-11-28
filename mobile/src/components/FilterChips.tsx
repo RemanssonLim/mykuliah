@@ -1,4 +1,4 @@
-import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors, fonts, radius, spacing } from '@/theme';
 
@@ -16,11 +16,7 @@ interface FilterChipsProps<T extends string> {
 
 export function FilterChips<T extends string>({ items, value, onChange }: FilterChipsProps<T>) {
   return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      contentContainerStyle={styles.content}
-    >
+    <View style={styles.content}>
       {items.map((item) => {
         const active = item.key === value;
         return (
@@ -35,7 +31,7 @@ export function FilterChips<T extends string>({ items, value, onChange }: Filter
               pressed && { opacity: 0.82 },
             ]}
           >
-            <Text style={[styles.label, active ? styles.labelActive : styles.labelIdle]}>
+            <Text numberOfLines={1} style={[styles.label, active ? styles.labelActive : styles.labelIdle]}>
               {item.label}
             </Text>
             {typeof item.count === 'number' ? (
@@ -46,20 +42,24 @@ export function FilterChips<T extends string>({ items, value, onChange }: Filter
           </Pressable>
         );
       })}
-    </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   content: {
-    gap: spacing.sm,
+    flexDirection: 'row',
+    gap: spacing.xs,
     paddingVertical: 2,
   },
   chip: {
+    flex: 1,
+    minWidth: 0,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: 14,
+    justifyContent: 'center',
+    gap: 4,
+    paddingHorizontal: 6,
     height: 36,
     borderRadius: radius.pill,
     borderWidth: 1,
@@ -74,7 +74,7 @@ const styles = StyleSheet.create({
   },
   label: {
     fontFamily: fonts.semibold,
-    fontSize: 12.5,
+    fontSize: 11.5,
   },
   labelActive: {
     color: colors.white,

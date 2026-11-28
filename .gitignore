@@ -1,5 +1,7 @@
-node_modules/
-!uploads/.gitkeep
-.env
+﻿node_modules/
+dist/
+web-build/
+.expo/
+.env*
 *.log
 .DS_Store

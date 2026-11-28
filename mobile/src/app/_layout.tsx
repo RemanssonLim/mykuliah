@@ -13,6 +13,13 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ToastProvider } from '@/components/ToastProvider';
 import { TaskProvider } from '@/store/TaskProvider';
+import { ProfileProvider } from '@/store/ProfileProvider';
+import { AnnouncementProvider } from '@/store/AnnouncementProvider';
+import { CourseProvider } from '@/store/CourseProvider';
+import { ActivityProvider } from '@/store/ActivityProvider';
+import { CategoryProvider } from '@/store/CategoryProvider';
+import { SubmissionProvider } from '@/store/SubmissionProvider';
+import { ScheduleProvider } from '@/store/ScheduleProvider';
 import { colors } from '@/theme';
 
 void SplashScreen.preventAutoHideAsync();
@@ -38,7 +45,14 @@ export default function RootLayout() {
 
   return (
     <SafeAreaProvider>
-      <TaskProvider>
+      <ActivityProvider>
+      <ProfileProvider>
+       <AnnouncementProvider>
+       <CategoryProvider>
+       <SubmissionProvider>
+       <CourseProvider>
+       <ScheduleProvider>
+       <TaskProvider>
         <ToastProvider>
           <Stack
             screenOptions={{
@@ -48,6 +62,7 @@ export default function RootLayout() {
             }}
           >
             <Stack.Screen name="(tabs)" />
+            <Stack.Screen name="login" />
             <Stack.Screen
               name="task/new"
               options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
@@ -58,7 +73,14 @@ export default function RootLayout() {
             />
           </Stack>
         </ToastProvider>
-      </TaskProvider>
+       </TaskProvider>
+       </ScheduleProvider>
+       </CourseProvider>
+       </SubmissionProvider>
+       </CategoryProvider>
+       </AnnouncementProvider>
+      </ProfileProvider>
+      </ActivityProvider>
     </SafeAreaProvider>
   );
 }

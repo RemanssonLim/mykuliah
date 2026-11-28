@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -19,20 +19,13 @@ const schema = z.object({
 });
 type LoginValues = z.infer<typeof schema>;
 
-const STARTER_ACCOUNTS = [
-  { label: 'Administrator', email: 'admin@kuliahku.local', note: 'Pengelola' },
-  { label: 'Budi Santoso', email: 'dosen@kuliahku.local', note: 'Pengajar' },
-  { label: 'Aulia Rahma', email: 'mahasiswa@kuliahku.local', note: 'Mahasiswa' },
-  { label: 'Remansson Lim', email: '2532001.dummy@kuliahku.local', note: 'Data dari Anda' },
-];
-
 export function LoginScreen() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
-  const { register, handleSubmit, setValue, formState: { errors } } = useForm<LoginValues>({
+  const { register, handleSubmit, formState: { errors } } = useForm<LoginValues>({
     resolver: zodResolver(schema),
     defaultValues: { email: '', password: '' },
   });
@@ -67,21 +60,21 @@ export function LoginScreen() {
             <div className="login-feature"><span className="login-feature__icon"><BookOpenCheck size={19} /></span><div><strong>Progres terlihat</strong><div style={{ opacity: .8, fontSize: 12.5 }}>Pantau penyelesaian tiap mata kuliah dan deadline.</div></div></div>
           </div>
         </div>
-        <small style={{ opacity: .65 }}>Pilih akun sesuai peran untuk melanjutkan.</small>
+        <small style={{ opacity: .72 }}>Akses ruang belajar Anda dengan satu akun kampus.</small>
       </aside>
 
       <section className="login-panel">
         <form className="login-form" onSubmit={handleSubmit(onSubmit)} noValidate>
-          <div style={{ marginBottom: 22 }}><BrandMark size={44} /></div>
+          <div className="login-form__brand"><BrandMark size={44} /></div>
           <h2>Masuk ke {APP_NAME}</h2>
-          <p className="muted mb-lg">Masuk untuk membuka jadwal, tugas, dan mata kuliah Anda.</p>
+          <p className="muted mb-lg">Gunakan akun kampus Anda untuk membuka jadwal, tugas, dan mata kuliah.</p>
 
           <div className="col">
             <AppInput
               label="Email"
               type="email"
               autoComplete="username"
-              placeholder="nama@kuliahku.local"
+              placeholder="nama@kampus.ac.id"
               error={errors.email?.message}
               {...register('email')}
             />
@@ -90,7 +83,7 @@ export function LoginScreen() {
                 label="Password"
                 type={showPassword ? 'text' : 'password'}
                 autoComplete="current-password"
-                placeholder="••••••••"
+                placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
                 error={errors.password?.message}
                 {...register('password')}
               />
@@ -109,23 +102,7 @@ export function LoginScreen() {
             Masuk
           </AppButton>
 
-          <div className="access-box">
-            <div className="access-box__title">Akun awal · password: Demo12345!</div>
-            {STARTER_ACCOUNTS.map((account) => (
-              <div className="access-account" key={account.email}>
-                <span>{account.label} <span className="muted tiny">({account.note})</span></span>
-                <code
-                  role="button"
-                  tabIndex={0}
-                  title="Klik untuk mengisi email"
-                  onClick={() => setValue('email', account.email, { shouldValidate: true })}
-                  onKeyDown={(event) => { if (event.key === 'Enter') setValue('email', account.email, { shouldValidate: true }); }}
-                >
-                  pakai
-                </code>
-              </div>
-            ))}
-          </div>
+          <p className="login-help">Butuh bantuan masuk? Hubungi administrator kampus.</p>
         </form>
       </section>
     </div>
