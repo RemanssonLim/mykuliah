@@ -1,0 +1,94 @@
+erDiagram
+    ROLES ||--o{ ROLE_PERMISSIONS : has
+    PERMISSIONS ||--o{ ROLE_PERMISSIONS : assigned_to
+    ROLES ||--o{ USERS : defines
+    USERS ||--o{ COURSES : teaches
+    ACADEMIC_CATEGORIES ||--o{ COURSES : groups
+    COURSES ||--o{ LAB_SCHEDULES : schedules
+    COURSES ||--o{ TASKS : contains
+    LAB_SCHEDULES ||--o{ TASKS : optional_jobsheet
+    TASKS ||--o{ TASK_ATTACHMENTS : includes
+    TASKS ||--o{ TASK_SUBMISSIONS : receives
+    USERS ||--o{ TASK_SUBMISSIONS : submits_or_grades
+    USERS ||--o{ ANNOUNCEMENTS_AND_LOGS : creates
+    COURSES ||--o{ ANNOUNCEMENTS_AND_LOGS : relates_to
+
+    ROLES {
+        int id PK
+        varchar name UK
+    }
+    PERMISSIONS {
+        int id PK
+        varchar code UK
+    }
+    ROLE_PERMISSIONS {
+        int role_id PK_FK
+        int permission_id PK_FK
+    }
+    USERS {
+        bigint id PK
+        int role_id FK
+        varchar nim_or_nidn UK
+        varchar full_name
+        varchar major
+        varchar class_name
+        varchar semester_code
+        boolean needs_validation
+        varchar email UK
+        varchar password_hash
+    }
+    ACADEMIC_CATEGORIES {
+        int id PK
+        varchar name UK
+        boolean is_archive_or_non_prodi
+    }
+    COURSES {
+        bigint id PK
+        int category_id FK
+        bigint lecturer_id FK
+        varchar course_name
+        varchar semester_code
+        boolean is_lab
+        boolean needs_validation
+    }
+    LAB_SCHEDULES {
+        bigint id PK
+        bigint course_id FK
+        int module_no
+        enum day_of_week
+        time start_time
+        time end_time
+        varchar room
+    }
+    TASKS {
+        bigint id PK
+        bigint course_id FK
+        bigint lab_schedule_id FK
+        varchar title
+        enum category
+        datetime deadline
+    }
+    TASK_ATTACHMENTS {
+        bigint id PK
+        bigint task_id FK
+        varchar file_name
+        varchar file_path
+        bigint file_size_bytes
+    }
+    TASK_SUBMISSIONS {
+        bigint id PK
+        bigint task_id FK
+        bigint student_id FK
+        enum status
+        varchar submission_url
+        varchar file_path
+        decimal score
+        text feedback
+    }
+    ANNOUNCEMENTS_AND_LOGS {
+        bigint id PK
+        enum record_type
+        bigint user_id FK
+        bigint course_id FK
+        text message
+    }

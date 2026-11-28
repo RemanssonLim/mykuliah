@@ -1,0 +1,15 @@
+export const ROUTES = {
+  login: '/login',
+  home: '/beranda',
+  tasks: '/tugas',
+  taskDetail: (id: number | string) => `/tugas/${id}`,
+  schedule: '/praktikum',
+  courses: '/matkul',
+  announcements: '/pengumuman',
+  profile: '/profil',
+  lecturerTasks: '/dosen/tugas',
+  lecturerCourses: '/dosen/matkul',
+  lecturerSchedule: '/dosen/jadwal',
+  lecturerGrading: '/dosen/penilaian',
+  admin: '/admin',
+} as const;

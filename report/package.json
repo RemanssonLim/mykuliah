@@ -1,0 +1,15 @@
+{
+  "name": "kuliahku-uas-report",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "pdf": "node scripts/build.mjs pdf",
+    "docx": "node scripts/build.mjs docx"
+  },
+  "dependencies": {
+    "docx": "^9.5.1",
+    "pdf-lib": "^1.17.1"
+  }
+}
