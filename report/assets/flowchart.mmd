@@ -1,0 +1,22 @@
+flowchart TD
+    A([Mulai / Buka Aplikasi]) --> B[Beranda]
+    B -->|Tombol Tambah Tugas| D[Form Tambah Tugas]
+    B -->|Lihat semua tugas| C[Daftar Tugas & PR]
+    B -->|Pilih tugas terdekat| E[Detail Tugas]
+    C -->|Pilih tugas| E
+    D --> F{Validasi input}
+    F -->|Tidak valid| D
+    F -->|Valid| G[(Simpan ke AsyncStorage)]
+    E -->|Ubah Status| H[Bottom Sheet Status]
+    H --> G
+    E -->|Edit| I[Form Edit Tugas]
+    I --> F
+    E -->|Hapus| J{Konfirmasi hapus?}
+    J -->|Batal| E
+    J -->|Ya| K[(Hapus dari AsyncStorage)]
+    G --> L[UI diperbarui otomatis]
+    K --> L
+    L --> B
+    B --> M[Profil & statistik]
+    C --> N[Filter status / mata kuliah / pencarian]
+    N --> C
