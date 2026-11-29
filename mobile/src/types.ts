@@ -38,6 +38,7 @@ export interface Task {
   courseId: string;
   category: TaskCategory;
   targetClass?: string;
+  targetMajor?: string;
   labScheduleId?: string;
   attachments?: TaskAttachment[];
   deadline: string;

@@ -5,7 +5,7 @@ import { COURSES } from '@/data/courses';
 import type { Course } from '@/types';
 import { useActivity } from '@/store/ActivityProvider';
 
-const STORAGE_KEY = '@kuliahku/courses/v1';
+const STORAGE_KEY = '@kuliahku/courses/v2';
 const COURSE_COLORS: Array<[string, string]> = [
   ['#46515D', '#F0F2F4'], ['#65786A', '#EFF3EF'], ['#8A7047', '#F4F0E8'],
   ['#586F87', '#EFF2F5'], ['#705F70', '#F3F0F3'], ['#68717B', '#F1F2F4'],

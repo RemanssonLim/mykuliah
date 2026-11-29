@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter, type Href } from 'expo-router';
+import { useMemo } from 'react';
 import type { ComponentProps } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -12,7 +13,9 @@ import { useCourseStore } from '@/store/CourseProvider';
 import { useProfileStore } from '@/store/ProfileProvider';
 import { useTaskStore } from '@/store/TaskProvider';
 import { useSubmissions } from '@/store/SubmissionProvider';
-import { colors, radius, spacing } from '@/theme';
+import { useSettings } from '@/store/SettingsProvider';
+import { getColors, radius, spacing } from '@/theme';
+import { courseIcon } from '@/utils/courseIcon';
 import { formatDateLong, formatDateTime } from '@/utils/date';
 
 type Action = { label: string; detail: string; icon: ComponentProps<typeof Ionicons>['name']; path: string };
@@ -38,6 +41,8 @@ export function RoleDashboard({ role }: { role: 'dosen' | 'admin' }) {
   const { tasks } = useTaskStore();
   const { submissions } = useSubmissions();
   const { announcements } = useAnnouncements();
+  const { settings } = useSettings();
+  const c = getColors(settings.readingMode);
   const isTeacher = role === 'dosen';
   const ownedCourses = isTeacher ? courses.filter((course) => course.lecturer === profile.name) : courses;
   const ownedIds = new Set(ownedCourses.map((course) => course.id));
@@ -61,85 +66,85 @@ export function RoleDashboard({ role }: { role: 'dosen' | 'admin' }) {
   const actions = isTeacher ? TEACHER_ACTIONS : ADMIN_ACTIONS;
   const recentTasks = [...visibleTasks].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, 3);
 
+  const styles = useMemo(() => StyleSheet.create({
+    header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: spacing.lg },
+    wordmark: { flexDirection: 'row', alignItems: 'center', gap: 9 },
+    headerActions: { flexDirection: 'row', gap: 8 },
+    headerButton: { width: 40, height: 40, borderRadius: radius.pill, borderColor: c.border, borderWidth: 1, backgroundColor: c.surface, alignItems: 'center', justifyContent: 'center' },
+    avatar: { backgroundColor: c.primarySoft, borderColor: c.primaryBorder },
+    hero: { position: 'relative', overflow: 'hidden', gap: 4, paddingVertical: spacing.lg, marginBottom: spacing.md },
+    greeting: { marginTop: 3 },
+    metrics: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: spacing.sm, marginBottom: spacing.xl },
+    metric: { width: '48.5%', minHeight: 91, justifyContent: 'center', gap: 2 },
+    metricIcon: { width: 30, height: 30, borderRadius: radius.sm, backgroundColor: c.primarySoft, alignItems: 'center', justifyContent: 'center', marginBottom: 3 },
+    sectionHeading: { gap: 2, marginBottom: spacing.md },
+    actions: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: spacing.sm, marginBottom: spacing.xl },
+    action: { position: 'relative', overflow: 'hidden', width: '48.5%', minHeight: 116, borderWidth: 1, borderColor: c.border, borderRadius: radius.lg, backgroundColor: c.surface, padding: spacing.md, justifyContent: 'flex-start', gap: 3 },
+    actionIcon: { width: 34, height: 34, borderRadius: radius.md, backgroundColor: c.primarySoft, alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
+    actionArrow: { position: 'absolute', top: 15, right: 14 },
+    pressed: { backgroundColor: c.surfaceAlt },
+    section: { marginBottom: spacing.xl },
+    row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginBottom: spacing.sm },
+    courseMark: { width: 36, height: 36, borderRadius: radius.md, backgroundColor: c.primarySoft, alignItems: 'center', justifyContent: 'center' },
+    rowCopy: { flex: 1, minWidth: 0, gap: 3 },
+    notice: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, marginBottom: spacing.sm, backgroundColor: c.primarySoft },
+    noticeText: { flex: 1 },
+    taskRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.sm },
+    taskDot: { width: 7, height: 7, borderRadius: radius.pill, backgroundColor: c.primary },
+  }), [c]);
+
   return <View>
     <View style={styles.header}>
       <View style={styles.wordmark}><BrandMark size={34} /><Txt variant="h3">Kuliahku</Txt></View>
       <View style={styles.headerActions}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Notifikasi" onPress={() => router.push('/notifications' as Href)} style={styles.headerButton}><Ionicons name="notifications-outline" size={19} color={colors.textSoft} /></Pressable>
-        <Pressable accessibilityRole="button" accessibilityLabel="Buka profil" onPress={() => router.push('/(tabs)/profile' as Href)} style={[styles.headerButton, styles.avatar]}><Txt variant="captionMedium" color={colors.primary}>{initials || 'K'}</Txt></Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel="Notifikasi" onPress={() => router.push('/notifications' as Href)} style={styles.headerButton}><Ionicons name="notifications-outline" size={19} color={c.textSoft} /></Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel="Buka profil" onPress={() => router.push('/(tabs)/profile' as Href)} style={[styles.headerButton, styles.avatar]}><Txt variant="captionMedium" color={c.primary}>{initials || 'K'}</Txt></Pressable>
       </View>
     </View>
 
     <Card style={styles.hero}>
       <BlueCornerGlow size={154} />
-      <Txt variant="caption" color={colors.muted}>{formatDateLong(new Date())} · {isTeacher ? 'Ruang pengajar' : 'Administrasi lokal'}</Txt>
+      <Txt variant="caption" color={c.muted}>{formatDateLong(new Date())} · {isTeacher ? 'Ruang pengajar' : 'Administrasi lokal'}</Txt>
       <Txt variant="h1" style={styles.greeting}>Halo, {profile.name.trim().split(/\s+/)[0] || (isTeacher ? 'Pengajar' : 'Admin')}</Txt>
-      <Txt variant="body" color={colors.textSoft}>{isTeacher ? 'Ringkasan kelas dan kegiatan mengajar Anda.' : 'Ringkasan data yang dikelola di perangkat ini.'}</Txt>
+      <Txt variant="body" color={c.textSoft}>{isTeacher ? 'Ringkasan kelas dan kegiatan mengajar Anda.' : 'Ringkasan data yang dikelola di perangkat ini.'}</Txt>
     </Card>
 
     <View style={styles.metrics}>
       {metrics.map((metric) => <Card key={metric.label} style={styles.metric}>
-        <View style={styles.metricIcon}><Ionicons name={metric.icon} size={17} color={colors.primary} /></View>
-        <Txt variant="h2">{metric.value}</Txt><Txt variant="tiny" color={colors.muted}>{metric.label}</Txt>
+        <View style={styles.metricIcon}><Ionicons name={metric.icon} size={17} color={c.primary} /></View>
+        <Txt variant="h2">{metric.value}</Txt><Txt variant="tiny" color={c.muted}>{metric.label}</Txt>
       </Card>)}
     </View>
 
-    <View style={styles.sectionHeading}><Txt variant="h3">{isTeacher ? 'Ruang kerja' : 'Pengelolaan'}</Txt><Txt variant="caption" color={colors.muted}>{isTeacher ? 'Akses kegiatan mengajar' : 'Data aplikasi lokal'}</Txt></View>
+    <View style={styles.sectionHeading}><Txt variant="h3">{isTeacher ? 'Ruang kerja' : 'Pengelolaan'}</Txt><Txt variant="caption" color={c.muted}>{isTeacher ? 'Akses kegiatan mengajar' : 'Data aplikasi lokal'}</Txt></View>
     <View style={styles.actions}>
       {actions.map((action) => <Pressable key={action.label} accessibilityRole="button" onPress={() => router.push(action.path as Href)} style={({ pressed }) => [styles.action, pressed && styles.pressed]}>
         <BlueCornerGlow size={88} />
-        <View style={styles.actionIcon}><Ionicons name={action.icon} size={20} color={colors.primary} /></View>
-        <Txt variant="bodySemibold">{action.label}</Txt><Txt variant="tiny" color={colors.muted}>{action.detail}</Txt>
-        <Ionicons name="arrow-forward" size={15} color={colors.muted} style={styles.actionArrow} />
+        <View style={styles.actionIcon}><Ionicons name={action.icon} size={20} color={c.primary} /></View>
+        <Txt variant="bodySemibold">{action.label}</Txt><Txt variant="tiny" color={c.muted}>{action.detail}</Txt>
+        <Ionicons name="arrow-forward" size={15} color={c.muted} style={styles.actionArrow} />
       </Pressable>)}
     </View>
 
     {isTeacher ? <View style={styles.section}>
-      <View style={styles.sectionHeading}><Txt variant="h3">Kelas yang diampu</Txt><Pressable onPress={() => router.push('/course-manage' as Href)}><Txt variant="captionMedium" color={colors.primary}>Kelola</Txt></Pressable></View>
+      <View style={styles.sectionHeading}><Txt variant="h3">Kelas yang diampu</Txt><Pressable onPress={() => router.push('/course-manage' as Href)}><Txt variant="captionMedium" color={c.primary}>Kelola</Txt></Pressable></View>
       {ownedCourses.slice(0, 4).map((course) => <Card key={course.id} style={styles.row}>
-        <View style={styles.courseMark}><Ionicons name="book-outline" size={17} color={colors.primary} /></View>
-        <View style={styles.rowCopy}><Txt variant="bodySemibold">{course.name}</Txt><Txt variant="tiny" color={colors.muted}>{course.day} · {course.time} · {course.room}</Txt></View>
+        <View style={[styles.courseMark, { backgroundColor: course.softColor }]}><Ionicons name={courseIcon(course)} size={17} color={course.color} /></View>
+        <View style={styles.rowCopy}><Txt variant="bodySemibold">{course.name}</Txt><Txt variant="tiny" color={c.muted}>{course.day} · {course.time} · {course.room}</Txt></View>
       </Card>)}
-      {ownedCourses.length === 0 ? <Card><Txt variant="caption" color={colors.muted}>Belum ada mata kuliah yang ditautkan ke profil ini.</Txt></Card> : null}
+      {ownedCourses.length === 0 ? <Card><Txt variant="caption" color={c.muted}>Belum ada mata kuliah yang ditautkan ke profil ini.</Txt></Card> : null}
     </View> : <View style={styles.section}>
-      <View style={styles.sectionHeading}><Txt variant="h3">Perlu perhatian</Txt><Pressable onPress={() => router.push('/admin-local' as Href)}><Txt variant="captionMedium" color={colors.primary}>Buka ringkasan</Txt></Pressable></View>
-      <Card style={styles.notice}><Ionicons name="information-circle-outline" size={18} color={colors.primary} /><Txt variant="caption" color={colors.textSoft} style={styles.noticeText}>Perubahan dan siaran disimpan di perangkat ini.</Txt></Card>
-      {announcements.slice(0, 2).map((item) => <Card key={item.id} style={styles.row}><View style={styles.courseMark}><Ionicons name="megaphone-outline" size={17} color={colors.primary} /></View><View style={styles.rowCopy}><Txt variant="bodySemibold" numberOfLines={1}>{item.title}</Txt><Txt variant="tiny" color={colors.muted}>{formatDateTime(item.createdAt)}</Txt></View></Card>)}
+      <View style={styles.sectionHeading}><Txt variant="h3">Perlu perhatian</Txt><Pressable onPress={() => router.push('/admin-local' as Href)}><Txt variant="captionMedium" color={c.primary}>Buka ringkasan</Txt></Pressable></View>
+      <Card style={styles.notice}><Ionicons name="information-circle-outline" size={18} color={c.primary} /><Txt variant="caption" color={c.textSoft} style={styles.noticeText}>Perubahan dan siaran disimpan di perangkat ini.</Txt></Card>
+      {announcements.slice(0, 2).map((item) => <Card key={item.id} style={styles.row}><View style={styles.courseMark}><Ionicons name="megaphone-outline" size={17} color={c.primary} /></View><View style={styles.rowCopy}><Txt variant="bodySemibold" numberOfLines={1}>{item.title}</Txt><Txt variant="tiny" color={c.muted}>{formatDateTime(item.createdAt)}</Txt></View></Card>)}
     </View>}
 
     {recentTasks.length > 0 ? <View style={styles.section}>
-      <View style={styles.sectionHeading}><Txt variant="h3">{isTeacher ? 'Tugas terakhir' : 'Perubahan tugas terakhir'}</Txt><Pressable onPress={() => router.push((isTeacher ? '/lecturer' : '/admin-local') as Href)}><Txt variant="captionMedium" color={colors.primary}>Lihat semua</Txt></Pressable></View>
+      <View style={styles.sectionHeading}><Txt variant="h3">{isTeacher ? 'Tugas terakhir' : 'Perubahan tugas terakhir'}</Txt><Pressable onPress={() => router.push((isTeacher ? '/lecturer' : '/admin-local') as Href)}><Txt variant="captionMedium" color={c.primary}>Lihat semua</Txt></Pressable></View>
       {recentTasks.map((task) => {
         const course = courses.find((item) => item.id === task.courseId);
-        return <Card key={task.id} style={styles.taskRow}><View style={styles.taskDot} /><View style={styles.rowCopy}><Txt variant="bodySemibold" numberOfLines={1}>{task.title}</Txt><Txt variant="tiny" color={colors.muted}>{course?.name ?? 'Mata kuliah'} · diperbarui {formatDateTime(task.updatedAt)}</Txt></View><Ionicons name="chevron-forward" size={16} color={colors.muted} /></Card>;
+        return <Card key={task.id} style={styles.taskRow}><View style={styles.taskDot} /><View style={styles.rowCopy}><Txt variant="bodySemibold" numberOfLines={1}>{task.title}</Txt><Txt variant="tiny" color={c.muted}>{course?.name ?? 'Mata kuliah'} · diperbarui {formatDateTime(task.updatedAt)}</Txt></View><Ionicons name="chevron-forward" size={16} color={c.muted} /></Card>;
       })}
     </View> : null}
   </View>;
 }
-
-const styles = StyleSheet.create({
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: spacing.lg },
-  wordmark: { flexDirection: 'row', alignItems: 'center', gap: 9 },
-  headerActions: { flexDirection: 'row', gap: 8 },
-  headerButton: { width: 40, height: 40, borderRadius: radius.pill, borderColor: colors.border, borderWidth: 1, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
-  avatar: { backgroundColor: colors.primarySoft, borderColor: colors.primaryBorder },
-  hero: { position: 'relative', overflow: 'hidden', gap: 4, paddingVertical: spacing.lg, marginBottom: spacing.md },
-  greeting: { marginTop: 3 },
-  metrics: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: spacing.sm, marginBottom: spacing.xl },
-  metric: { width: '48.5%', minHeight: 91, justifyContent: 'center', gap: 2 },
-  metricIcon: { width: 30, height: 30, borderRadius: radius.sm, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center', marginBottom: 3 },
-  sectionHeading: { gap: 2, marginBottom: spacing.md },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: spacing.sm, marginBottom: spacing.xl },
-  action: { position: 'relative', overflow: 'hidden', width: '48.5%', minHeight: 116, borderWidth: 1, borderColor: colors.border, borderRadius: radius.lg, backgroundColor: colors.surface, padding: spacing.md, justifyContent: 'flex-start', gap: 3 },
-  actionIcon: { width: 34, height: 34, borderRadius: radius.md, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
-  actionArrow: { position: 'absolute', top: 15, right: 14 },
-  pressed: { backgroundColor: colors.surfaceAlt },
-  section: { marginBottom: spacing.xl },
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginBottom: spacing.sm },
-  courseMark: { width: 36, height: 36, borderRadius: radius.md, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
-  rowCopy: { flex: 1, minWidth: 0, gap: 3 },
-  notice: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, marginBottom: spacing.sm, backgroundColor: colors.primarySoft },
-  noticeText: { flex: 1 },
-  taskRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.sm },
-  taskDot: { width: 7, height: 7, borderRadius: radius.pill, backgroundColor: colors.primary },
-});

@@ -36,6 +36,21 @@
   --transition: 180ms ease;
 }
 
+[data-theme="dark"] {
+  --bg: #0B0D12;
+  --surface: #121620;
+  --surface-alt: #161B28;
+  --neutral-soft: #1F2633;
+  --text: #E5E7EB;
+  --muted: #9CA3AF;
+  --muted-light: #6B7280;
+  --border: #27303D;
+  --border-strong: #3F4656;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,.35);
+  --shadow: 0 4px 12px rgba(0,0,0,.25);
+  --shadow-lg: 0 16px 36px rgba(0,0,0,.35);
+}
+
 * { box-sizing: border-box; }
 html, body, #root { min-height: 100%; }
 body {

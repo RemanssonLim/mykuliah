@@ -1,6 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as DocumentPicker from 'expo-document-picker';
-import * as Haptics from 'expo-haptics';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState, type ComponentProps } from 'react';
 import { Linking, Pressable, StyleSheet, TextInput, View } from 'react-native';
@@ -12,7 +11,6 @@ import { Card } from '@/components/Card';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { EmptyState } from '@/components/EmptyState';
 import { ScreenHeader } from '@/components/ScreenHeader';
-import { StatusSheet } from '@/components/StatusSheet';
 import { Txt } from '@/components/Txt';
 import { useToast } from '@/components/ToastProvider';
 import { COURSES } from '@/data/courses';
@@ -56,7 +54,6 @@ export default function TaskDetailScreen() {
   const { profile } = useProfileStore();
   const { forTask, forStudent, submit } = useSubmissions();
   const { showToast } = useToast();
-  const [statusVisible, setStatusVisible] = useState(false);
   const [deleteVisible, setDeleteVisible] = useState(false);
   const [submissionMode, setSubmissionMode] = useState<'file' | 'url'>('file');
   const [submissionForm, setSubmissionForm] = useState(false);
@@ -93,12 +90,6 @@ export default function TaskDetailScreen() {
   const tone = TONE_META[due.tone];
   const currentIndex = STEPS.findIndex((step) => step.status === effectiveStatus);
 
-  const handleStatus = (next: TaskStatus) => {
-    setStatus(task.id, next);
-    void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    showToast(`Status diubah menjadi ${statusMeta[next].label.toLowerCase()}.`, 'success');
-  };
-
   const handleDelete = () => {
     deleteTask(task.id);
     setDeleteVisible(false);
@@ -127,7 +118,8 @@ export default function TaskDetailScreen() {
       submit(task.id, profile, { url });
     }
     setSubmissionForm(false); setSubmissionUrl(''); setSubmissionFile(null);
-    showToast('Pengumpulan tersimpan pada perangkat ini.', 'success');
+    setStatus(task.id, 'selesai');
+    showToast('Pengumpulan tersimpan pada perangkat ini. Status otomatis selesai.', 'success');
   };
 
   const openSubmission = (url?: string) => {
@@ -307,13 +299,7 @@ export default function TaskDetailScreen() {
             })}
           </View>
 
-          {!canManage ? <Button
-            label="Ubah Status"
-            icon="swap-horizontal-outline"
-            onPress={() => setStatusVisible(true)}
-            fullWidth
-            style={styles.statusButton}
-          /> : null}
+          {!canManage ? null : null}
         </Card>
 
         {canManage ? <View style={styles.actionRow}>
@@ -337,13 +323,6 @@ export default function TaskDetailScreen() {
           Dibuat {formatDateShort(task.createdAt)} · Diperbarui {relativeUpdated(task.updatedAt)}
         </Txt>
       </AppScreen>
-
-      {!canManage ? <StatusSheet
-        visible={statusVisible}
-        current={effectiveStatus}
-        onClose={() => setStatusVisible(false)}
-        onSelect={handleStatus}
-      /> : null}
 
       {canManage ? <ConfirmDialog
         visible={deleteVisible}

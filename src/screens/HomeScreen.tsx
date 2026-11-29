@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import {
   AlertCircle, ArrowRight, BookOpen, CheckCircle2, ClipboardCheck, Clock3,
-  ListTodo, Megaphone, PlusCircle, Users,
+  ListTodo, Megaphone, PlusCircle, ShieldCheck, UserRound, Users,
 } from 'lucide-react';
 import { itemService } from '@/services/itemService';
 import { Card, CardHeader } from '@/components/Card';
@@ -156,6 +156,27 @@ export function HomeScreen() {
                   ))}
                 </div>
               )}
+            </div>
+          </Card>
+          <Card>
+            <CardHeader title="Pengaturan" action={<Link to={ROUTES.settings} className="btn btn--ghost btn--sm">Buka pengaturan <ArrowRight size={14} /></Link>} />
+            <div className="card__body">
+              <div className="col" style={{ gap: 10 }}>
+                <div className="row gap-sm">
+                  <ShieldCheck size={15} />
+                  <div>
+                    <div className="bold small">Tema tampilan</div>
+                    <div className="muted tiny">Ganti mode terang / gelap di pengaturan.</div>
+                  </div>
+                </div>
+                <div className="row gap-sm">
+                  <UserRound size={15} />
+                  <div>
+                    <div className="bold small">Akun &amp; kontak</div>
+                    <div className="muted tiny">Kelola profil dan nomor telepon Anda.</div>
+                  </div>
+                </div>
+              </div>
             </div>
           </Card>
         </div>

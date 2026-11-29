@@ -1,6 +1,8 @@
 import { StyleSheet, View, type ViewProps } from 'react-native';
 
-import { colors, radius, shadow, spacing } from '@/theme';
+import { useSettings } from '@/store/SettingsProvider';
+
+import { radius, shadow, spacing, getColors } from '@/theme';
 
 interface CardProps extends ViewProps {
   padded?: boolean;
@@ -8,20 +10,20 @@ interface CardProps extends ViewProps {
 }
 
 export function Card({ padded = true, elevated = false, style, ...rest }: CardProps) {
+  const { settings } = useSettings();
+  const c = getColors(settings.readingMode);
   return (
     <View
       {...rest}
-      style={[styles.card, padded && styles.padded, elevated && shadow, style]}
+      style={[styles.card, padded && styles.padded, elevated && shadow, { backgroundColor: c.surface, borderColor: c.border }, style]}
     />
   );
 }
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: colors.surface,
     borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: colors.border,
     overflow: 'hidden',
   },
   padded: {

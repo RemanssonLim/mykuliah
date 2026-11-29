@@ -32,5 +32,6 @@ function canonical(value: string | null | undefined): string {
 export function matchesMajor(category: string | null | undefined, major: string | null | undefined): boolean {
   const categoryName = canonical(category);
   const majorName = canonical(major);
-  return Boolean(categoryName && majorName && categoryName === majorName);
+  if (!categoryName || !majorName) return false;
+  return categoryName === majorName;
 }

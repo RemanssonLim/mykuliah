@@ -1,6 +1,7 @@
 import { Text, type TextProps, type TextStyle } from 'react-native';
+import { useSettings } from '@/store/SettingsProvider';
 
-import { colors, fonts } from '@/theme';
+import { getColors, fonts } from '@/theme';
 
 export type TxtVariant =
   | 'display'
@@ -34,6 +35,9 @@ interface TxtProps extends TextProps {
   color?: string;
 }
 
-export function Txt({ variant = 'body', color = colors.text, style, ...rest }: TxtProps) {
-  return <Text {...rest} style={[VARIANT_STYLES[variant], { color }, style]} />;
+export function Txt({ variant = 'body', color, style, ...rest }: TxtProps) {
+  const { settings } = useSettings();
+  const c = getColors(settings.readingMode);
+  const textColor = color ?? c.text;
+  return <Text {...rest} style={[VARIANT_STYLES[variant], { color: textColor }, style]} />;
 }

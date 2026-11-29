@@ -7,6 +7,7 @@ import { COURSES } from '@/data/courses';
 import { useCourseStore } from '@/store/CourseProvider';
 import { colors, radius, shadow, spacing } from '@/theme';
 import type { Task } from '@/types';
+import { courseIcon } from '@/utils/courseIcon';
 import { deadlineInfo, type DeadlineTone } from '@/utils/date';
 
 const TONE_META: Record<DeadlineTone, { color: string; soft: string }> = {
@@ -54,7 +55,7 @@ export function TaskCard({ task, onPress, compact = false }: TaskCardProps) {
               {task.title}
             </Txt>
             <View style={styles.metaRow}>
-              <View style={[styles.courseDot, { backgroundColor: colors.primary }]} />
+              <Ionicons name={courseIcon(course)} size={12} color={course.color} />
               <Txt variant="tiny" color={colors.muted} numberOfLines={1} style={styles.courseName}>
                 {course.name}
               </Txt>

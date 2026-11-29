@@ -27,3 +27,4 @@ export const storage = {
 
 export const SIDEBAR_KEY = 'sidebar-collapsed';
 export const LAST_SEARCH_KEY = 'last-task-search';
+export const THEME_KEY = 'theme';

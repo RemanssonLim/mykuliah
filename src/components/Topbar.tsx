@@ -6,6 +6,7 @@ import { authService } from '@/services/authService';
 import type { AuthUser } from '@/types';
 import { initials } from '@/utils/format';
 import { toast } from 'sonner';
+import { ThemeToggle } from './ThemeToggle';
 
 export function Topbar({
   mobileMenuOpen,
@@ -66,6 +67,7 @@ export function Topbar({
       </form>
 
       <div className="topbar__actions">
+        <ThemeToggle />
         <button className="icon-btn" onClick={() => navigate('/pengumuman')} aria-label="Lihat pengumuman" title="Pengumuman">
           <Bell size={18} />
         </button>

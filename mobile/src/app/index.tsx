@@ -1,5 +1,0 @@
-import { Redirect, type Href } from 'expo-router';
-
-export default function IndexRoute() {
-  return <Redirect href={'/login' as Href} />;
-}

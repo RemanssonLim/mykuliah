@@ -10,12 +10,16 @@ import {
 } from 'react';
 
 import { buildSeedTasks } from '@/data/seedTasks';
+import { COURSE_MAP } from '@/data/courses';
 import type { Task, TaskDraft, TaskStats, TaskStatus } from '@/types';
 import { isSameDay } from '@/utils/date';
 import { useActivity } from '@/store/ActivityProvider';
+import { useAnnouncements } from '@/store/AnnouncementProvider';
+import { useProfileStore } from '@/store/ProfileProvider';
 import { useSubmissions } from '@/store/SubmissionProvider';
 
-const STORAGE_KEY = '@kuliahku/tasks/v1';
+const STORAGE_KEY = '@kuliahku/tasks/v2';
+const STORAGE_VERSION = 2;
 
 interface TaskContextValue {
   tasks: Task[];
@@ -46,7 +50,9 @@ export function TaskProvider({ children }: { children: ReactNode }) {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [hydrated, setHydrated] = useState(false);
   const { addActivity } = useActivity();
+  const { addAnnouncement } = useAnnouncements();
   const { deleteForTask } = useSubmissions();
+  const { profile } = useProfileStore();
 
   useEffect(() => {
     let mounted = true;
@@ -58,7 +64,15 @@ export function TaskProvider({ children }: { children: ReactNode }) {
         if (raw) {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed) && parsed.length > 0) {
-            setTasks(parsed as Task[]);
+            const resetTasks = parsed.map((task: any) => {
+              const course = COURSE_MAP[task.courseId];
+              return {
+                ...task,
+                status: 'belum' as const,
+                targetMajor: task.targetMajor ?? course?.category ?? undefined,
+              };
+            });
+            setTasks(resetTasks as Task[]);
             return;
           }
         }
@@ -91,8 +105,16 @@ export function TaskProvider({ children }: { children: ReactNode }) {
     };
     setTasks((current) => [task, ...current]);
     addActivity('Tugas dibuat', task.title);
+    if (profile.role === 'dosen' || profile.role === 'admin') {
+      addAnnouncement(
+        `Tugas baru: ${task.title}`,
+        task.description ? `${task.description}\n\nDeadline: ${new Date(task.deadline).toLocaleString('id-ID')}` : `Deadline: ${new Date(task.deadline).toLocaleString('id-ID')}`,
+        task.courseId,
+        task.targetClass,
+      );
+    }
     return task.id;
-  }, [addActivity]);
+  }, [addActivity, addAnnouncement, profile.role]);
 
   const updateTask = useCallback((id: string, patch: Partial<TaskDraft>) => {
     setTasks((current) =>

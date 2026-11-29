@@ -50,7 +50,7 @@ export function SubmissionProvider({ children }: { children: ReactNode }) {
   const forStudent = useCallback((taskId: string, studentId: string) => submissions.find((item) => item.taskId === taskId && item.studentId === studentId), [submissions]);
   const submit = useCallback((taskId: string, student: Pick<StudentProfile, 'id' | 'name' | 'npm'>, draft: SubmissionDraft) => {
     const existing = submissions.find((item) => item.taskId === taskId && item.studentId === student.id);
-    const item: AssignmentSubmission = { id: existing?.id ?? `submission-${Date.now().toString(36)}`, taskId, studentId: student.id, studentName: student.name, studentNpm: student.npm, submittedAt: new Date().toISOString(), status: 'submitted', ...draft };
+    const item: AssignmentSubmission = { id: existing?.id ?? `submission-${Date.now().toString(36)}`, taskId, studentId: student.id, studentName: student.name, studentNpm: student.npm, submittedAt: new Date().toISOString(), status: 'completed', ...draft };
     setSubmissions((items) => [item, ...items.filter((entry) => entry.id !== existing?.id)]);
     addActivity(existing ? 'Pengumpulan diperbarui' : 'Tugas dikumpulkan', `${student.name} · ${draft.fileName ?? draft.url ?? taskId}`);
   }, [submissions, addActivity]);
