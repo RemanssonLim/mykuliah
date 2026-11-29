@@ -1,15 +1,44 @@
 import { Platform } from 'react-native';
 
-export const colors = {
+export const LIGHT_COLORS = {
+  primary: '#4A6B8C',
+  primaryDark: '#3A5A7A',
+  primarySoft: '#EEF3F8',
+  primaryBorder: '#C9DAF6',
+  accent: '#6B7B8C',
+  accentSoft: '#EEF1F4',
+  bg: '#FDF8F2',
+  surface: '#FFFFFF',
+  surfaceAlt: '#F5EFE6',
+  text: '#3D342A',
+  textSoft: '#6E5E52',
+  muted: '#8E7C70',
+  mutedLight: '#9E8C7E',
+  border: '#E9DDCC',
+  borderStrong: '#D8C6B0',
+  success: '#55715F',
+  successSoft: '#EEF3EF',
+  warning: '#8A7047',
+  warningSoft: '#F4F0E8',
+  danger: '#C23B48',
+  dangerSoft: '#FCEDEF',
+  info: '#356BAF',
+  infoSoft: '#EAF2FF',
+  white: '#FFFFFF',
+  black: '#000000',
+  overlay: 'rgba(15, 23, 42, 0.45)',
+} as const;
+
+export const STANDARD_COLORS = {
   primary: '#285FB4',
   primaryDark: '#1D4C96',
   primarySoft: '#EAF2FF',
   primaryBorder: '#C9DAF6',
   accent: '#4976B4',
   accentSoft: '#EEF4FC',
-  bg: '#F5F8FD',
+  bg: '#FFFFFF',
   surface: '#FFFFFF',
-  surfaceAlt: '#F0F5FC',
+  surfaceAlt: '#F5F8FD',
   text: '#17243A',
   textSoft: '#40536F',
   muted: '#70819A',
@@ -28,6 +57,12 @@ export const colors = {
   black: '#000000',
   overlay: 'rgba(15, 23, 42, 0.45)',
 } as const;
+
+export const colors = LIGHT_COLORS;
+
+export function getColors(readingMode = true) {
+  return readingMode ? LIGHT_COLORS : STANDARD_COLORS;
+}
 
 export const fonts = {
   regular: 'Inter_400Regular',

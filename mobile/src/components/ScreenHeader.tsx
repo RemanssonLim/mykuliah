@@ -4,7 +4,9 @@ import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Txt } from '@/components/Txt';
-import { colors, radius, spacing } from '@/theme';
+import { useSettings } from '@/store/SettingsProvider';
+
+import { radius, spacing, getColors } from '@/theme';
 
 interface ScreenHeaderProps {
   title: string;
@@ -24,6 +26,8 @@ export function ScreenHeader({
   showBack = true,
 }: ScreenHeaderProps) {
   const router = useRouter();
+  const { settings } = useSettings();
+  const c = getColors(settings.readingMode);
 
   return (
     <View style={styles.header}>
@@ -36,7 +40,7 @@ export function ScreenHeader({
             style={({ pressed }) => [styles.iconButton, pressed && styles.pressed]}
             hitSlop={8}
           >
-            <Ionicons name={close ? 'close' : 'arrow-back'} size={21} color={colors.text} />
+            <Ionicons name={close ? 'close' : 'arrow-back'} size={21} color={c.text} />
           </Pressable>
         ) : null}
       </View>
@@ -45,7 +49,7 @@ export function ScreenHeader({
           {title}
         </Txt>
         {subtitle ? (
-          <Txt variant="tiny" color={colors.muted} numberOfLines={1}>
+          <Txt variant="tiny" color={c.muted} numberOfLines={1}>
             {subtitle}
           </Txt>
         ) : null}
@@ -78,12 +82,12 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.surface,
+    backgroundColor: 'transparent',
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: 'transparent',
   },
   pressed: {
-    backgroundColor: colors.surfaceAlt,
+    backgroundColor: 'transparent',
   },
   titleWrap: {
     flex: 1,

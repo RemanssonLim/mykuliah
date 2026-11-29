@@ -9,7 +9,9 @@ import { CoursesScreen } from '@/screens/CoursesScreen';
 import { ProfileScreen } from '@/screens/ProfileScreen';
 import { AnnouncementsScreen } from '@/screens/AnnouncementsScreen';
 import { AdminScreen } from '@/screens/AdminScreen';
+import { SettingsScreen } from '@/screens/SettingsScreen';
 import { NotFoundScreen } from '@/screens/NotFoundScreen';
+import { RegisterScreen } from '@/screens/RegisterScreen';
 import { LecturerCoursesScreen } from '@/screens/lecturer/LecturerCoursesScreen';
 import { LecturerTasksScreen } from '@/screens/lecturer/LecturerTasksScreen';
 import { LecturerScheduleScreen } from '@/screens/lecturer/LecturerScheduleScreen';
@@ -22,6 +24,7 @@ export function AppNavigator() {
       <Routes>
         <Route path="/" element={<Navigate to="/beranda" replace />} />
         <Route path="/login" element={<PublicOnly><LoginScreen /></PublicOnly>} />
+        <Route path="/daftar" element={<PublicOnly><RegisterScreen /></PublicOnly>} />
 
         <Route element={<RequireAuth><AppLayout /></RequireAuth>}>
           <Route path="/beranda" element={<HomeScreen />} />
@@ -31,6 +34,7 @@ export function AppNavigator() {
           <Route path="/matkul" element={<CoursesScreen />} />
           <Route path="/pengumuman" element={<AnnouncementsScreen />} />
           <Route path="/profil" element={<ProfileScreen />} />
+          <Route path="/pengaturan" element={<SettingsScreen />} />
 
           <Route element={<RequireAuth roles={['dosen', 'admin']}><Outlet /></RequireAuth>}>
             <Route path="/dosen/matkul" element={<RequireAuth permission="course.create"><LecturerCoursesScreen /></RequireAuth>} />

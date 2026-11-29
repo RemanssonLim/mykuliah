@@ -1,29 +1,42 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useProfileStore } from '@/store/ProfileProvider';
-import { colors, fonts } from '@/theme';
+import { useSettings } from '@/store/SettingsProvider';
+import { fonts, getColors } from '@/theme';
 
 export default function TabsLayout() {
   const { profile } = useProfileStore();
+  const { settings } = useSettings();
   const role = profile.role ?? 'mahasiswa';
+  const c = getColors(settings.readingMode);
+  const insets = useSafeAreaInsets();
+
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.mutedLight,
+        animation: settings.reduceMotion ? 'none' : 'fade',
+        tabBarActiveTintColor: c.primary,
+        tabBarInactiveTintColor: c.mutedLight,
         tabBarHideOnKeyboard: true,
         tabBarStyle: {
-          backgroundColor: colors.surface,
-          borderTopColor: colors.border,
+          backgroundColor: c.surface,
+          borderTopColor: c.border,
           borderTopWidth: 1,
-          paddingTop: 7,
+          paddingTop: 10,
+          paddingBottom: Math.max(insets.bottom + 8, 42),
+          minHeight: Math.max(insets.bottom + 56, 90),
+        },
+        tabBarContainerStyle: {
+          paddingBottom: insets.bottom,
         },
         tabBarLabelStyle: {
           fontFamily: fonts.medium,
           fontSize: 10.5,
         },
+        tabBarShowLabel: false,
       }}
     >
       <Tabs.Screen

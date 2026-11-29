@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from 'sonner';
 import { AppNavigator } from '@/navigation/AppNavigator';
+import { useTheme } from '@/hooks/useTheme';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -13,6 +14,8 @@ const queryClient = new QueryClient({
 });
 
 export default function App() {
+  useTheme();
+
   return (
     <QueryClientProvider client={queryClient}>
       <AppNavigator />

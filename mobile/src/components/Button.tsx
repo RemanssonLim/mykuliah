@@ -2,7 +2,9 @@ import { Ionicons } from '@expo/vector-icons';
 import type { ComponentProps } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, type ViewStyle } from 'react-native';
 
-import { colors, fonts, radius, spacing } from '@/theme';
+import { useSettings } from '@/store/SettingsProvider';
+
+import { fonts, getColors, radius, spacing } from '@/theme';
 
 type ButtonVariant = 'primary' | 'secondary' | 'soft' | 'ghost' | 'danger';
 type ButtonSize = 'md' | 'sm';
@@ -20,47 +22,6 @@ interface ButtonProps {
   style?: ViewStyle;
 }
 
-const VARIANTS: Record<
-  ButtonVariant,
-  { background: string; border: string; text: string; icon: string; pressed: string }
-> = {
-  primary: {
-    background: colors.primary,
-    border: colors.primary,
-    text: colors.white,
-    icon: colors.white,
-    pressed: colors.primaryDark,
-  },
-  secondary: {
-    background: colors.surface,
-    border: colors.borderStrong,
-    text: colors.text,
-    icon: colors.text,
-    pressed: colors.surfaceAlt,
-  },
-  soft: {
-    background: colors.primarySoft,
-    border: colors.primarySoft,
-    text: colors.primary,
-    icon: colors.primary,
-    pressed: colors.primaryBorder,
-  },
-  ghost: {
-    background: 'transparent',
-    border: 'transparent',
-    text: colors.muted,
-    icon: colors.muted,
-    pressed: colors.surfaceAlt,
-  },
-  danger: {
-    background: colors.dangerSoft,
-    border: colors.dangerSoft,
-    text: colors.danger,
-    icon: colors.danger,
-    pressed: '#FECACA',
-  },
-};
-
 export function Button({
   label,
   onPress,
@@ -73,6 +34,50 @@ export function Button({
   fullWidth = false,
   style,
 }: ButtonProps) {
+  const { settings } = useSettings();
+  const c = getColors(settings.readingMode);
+
+  const VARIANTS: Record<
+    ButtonVariant,
+    { background: string; border: string; text: string; icon: string; pressed: string }
+  > = {
+    primary: {
+      background: c.primary,
+      border: c.primary,
+      text: c.white,
+      icon: c.white,
+      pressed: c.primaryDark,
+    },
+    secondary: {
+      background: c.surface,
+      border: c.borderStrong,
+      text: c.text,
+      icon: c.text,
+      pressed: c.surfaceAlt,
+    },
+    soft: {
+      background: c.primarySoft,
+      border: c.primarySoft,
+      text: c.primary,
+      icon: c.primary,
+      pressed: c.primaryBorder,
+    },
+    ghost: {
+      background: 'transparent',
+      border: 'transparent',
+      text: c.muted,
+      icon: c.muted,
+      pressed: c.surfaceAlt,
+    },
+    danger: {
+      background: c.dangerSoft,
+      border: c.dangerSoft,
+      text: c.danger,
+      icon: c.danger,
+      pressed: c.dangerSoft,
+    },
+  };
+
   const tone = VARIANTS[variant];
   const small = size === 'sm';
 

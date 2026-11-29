@@ -1,12 +1,14 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter, type Href } from 'expo-router';
+import { useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppScreen } from '@/components/AppScreen';
 import { Card } from '@/components/Card';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Txt } from '@/components/Txt';
-import { colors, radius, spacing } from '@/theme';
+import { useSettings } from '@/store/SettingsProvider';
+import { getColors, radius, spacing } from '@/theme';
 
 const ITEMS = [
   { title: 'Mata kuliah', description: 'Tambah, ubah, dan hapus kelas', icon: 'book-outline' as const, path: '/course-manage' },
@@ -17,9 +19,19 @@ const ITEMS = [
 ];
 export default function LecturerMenuScreen() {
   const router = useRouter();
+  const { settings } = useSettings();
+  const c = getColors(settings.readingMode);
+
+  const styles = useMemo(() => StyleSheet.create({
+    note: { flexDirection: 'row', gap: 8, alignItems: 'flex-start', backgroundColor: c.primarySoft, borderRadius: radius.md, padding: spacing.md, marginBottom: spacing.md },
+    noteText: { flex: 1 },
+    item: { flexDirection: 'row', gap: spacing.md, alignItems: 'center', marginBottom: spacing.sm },
+    icon: { width: 40, height: 40, borderRadius: radius.md, backgroundColor: c.surfaceAlt, alignItems: 'center', justifyContent: 'center' },
+    copy: { flex: 1, gap: 3 },
+  }), [c]);
+
   return <AppScreen header={<ScreenHeader title="Menu pengajar" subtitle="Pengelolaan data tersimpan lokal" onBack={() => router.back()} />}>
-    <View style={styles.note}><Ionicons name="information-circle-outline" size={19} color={colors.primary}/><Txt variant="caption" color={colors.textSoft} style={styles.noteText}>Broadcast pada aplikasi lokal ini hanya tampil di perangkat yang digunakan.</Txt></View>
-    {ITEMS.map((item) => <Pressable key={item.title} onPress={() => router.push(item.path as Href)}><Card style={styles.item}><View style={styles.icon}><Ionicons name={item.icon} size={20} color={colors.text}/></View><View style={styles.copy}><Txt variant="bodySemibold">{item.title}</Txt><Txt variant="caption" color={colors.muted}>{item.description}</Txt></View><Ionicons name="chevron-forward" size={17} color={colors.muted}/></Card></Pressable>)}
+    <View style={styles.note}><Ionicons name="information-circle-outline" size={19} color={c.primary} /><Txt variant="caption" color={c.textSoft} style={styles.noteText}>Broadcast pada aplikasi lokal ini hanya tampil di perangkat yang digunakan.</Txt></View>
+    {ITEMS.map((item) => <Pressable key={item.title} onPress={() => router.push(item.path as Href)}><Card style={styles.item}><View style={styles.icon}><Ionicons name={item.icon} size={20} color={c.text} /></View><View style={styles.copy}><Txt variant="bodySemibold">{item.title}</Txt><Txt variant="caption" color={c.muted}>{item.description}</Txt></View><Ionicons name="chevron-forward" size={17} color={c.muted} /></Card></Pressable>)}
   </AppScreen>;
 }
-const styles=StyleSheet.create({note:{flexDirection:'row',gap:8,alignItems:'flex-start',backgroundColor:colors.primarySoft,borderRadius:radius.md,padding:spacing.md,marginBottom:spacing.md},noteText:{flex:1},item:{flexDirection:'row',gap:spacing.md,alignItems:'center',marginBottom:spacing.sm},icon:{width:40,height:40,borderRadius:radius.md,backgroundColor:colors.surfaceAlt,alignItems:'center',justifyContent:'center'},copy:{flex:1,gap:3}});

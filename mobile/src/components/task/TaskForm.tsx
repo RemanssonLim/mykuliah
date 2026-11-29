@@ -28,6 +28,7 @@ import { useCourseStore } from '@/store/CourseProvider';
 import { useScheduleStore } from '@/store/ScheduleProvider';
 import { categoryMeta, colors, fonts, radius, spacing } from '@/theme';
 import type { Task, TaskAttachment, TaskCategory, TaskDraft } from '@/types';
+import { courseIcon } from '@/utils/courseIcon';
 import { formatDateLong, formatTime } from '@/utils/date';
 
 type Mode = 'create' | 'edit';
@@ -74,6 +75,9 @@ export function TaskForm({ mode, initial, onSubmit }: TaskFormProps) {
   const [focused, setFocused] = useState<'title' | 'description' | null>(null);
   const [errors, setErrors] = useState<{ title?: string; deadline?: string }>({});
   const relatedSchedules = schedules.filter((schedule) => schedule.courseId === courseId).sort((a, b) => a.moduleNo - b.moduleNo || a.startTime.localeCompare(b.startTime));
+  const [courseSearch, setCourseSearch] = useState('');
+  const allCourses = courses.length ? courses : COURSES;
+  const filteredCourses = allCourses.filter((item) => item.name.toLowerCase().includes(courseSearch.toLowerCase()));
 
   const handleDateChange = (event: DateTimePickerEvent, selected?: Date) => {
     setShowDate(false);
@@ -129,10 +133,13 @@ export function TaskForm({ mode, initial, onSubmit }: TaskFormProps) {
       return;
     }
 
+    const selectedCourse = allCourses.find((item) => item.id === courseId);
+
     onSubmit({
       title: title.trim(),
       description: description.trim(),
       targetClass: targetClass.trim() || undefined,
+      targetMajor: selectedCourse?.category,
       attachments,
       courseId,
       labScheduleId: labScheduleId || undefined,
@@ -187,8 +194,16 @@ export function TaskForm({ mode, initial, onSubmit }: TaskFormProps) {
             </FormField>
 
             <FormField label="Mata kuliah" required>
+              <TextInput
+                value={courseSearch}
+                onChangeText={setCourseSearch}
+                placeholder="Cari mata kuliah..."
+                placeholderTextColor={colors.mutedLight}
+                style={styles.courseSearchInput}
+                returnKeyType="search"
+              />
               <View style={styles.courseGrid}>
-                {(courses.length ? courses : COURSES).map((item) => {
+                {filteredCourses.map((item) => {
                   const active = item.id === courseId;
                   return (
                     <Pressable
@@ -202,7 +217,7 @@ export function TaskForm({ mode, initial, onSubmit }: TaskFormProps) {
                         },
                       ]}
                     >
-                      <View style={[styles.courseDot, { backgroundColor: item.color }]} />
+                      <Ionicons name={courseIcon(item)} size={14} color={active ? item.color : colors.muted} />
                       <Txt
                         variant="tiny"
                         color={active ? item.color : colors.textSoft}
@@ -440,6 +455,19 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: spacing.sm,
+  },
+  courseSearchInput: {
+    minHeight: 44,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.md,
+    backgroundColor: colors.surface,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 11,
+    fontFamily: fonts.regular,
+    fontSize: 14,
+    color: colors.text,
+    marginBottom: spacing.sm,
   },
   courseOption: {
     flexDirection: 'row',

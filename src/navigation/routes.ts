@@ -1,11 +1,13 @@
 export const ROUTES = {
   login: '/login',
+  register: '/daftar',
   home: '/beranda',
   tasks: '/tugas',
   taskDetail: (id: number | string) => `/tugas/${id}`,
   schedule: '/praktikum',
   courses: '/matkul',
   announcements: '/pengumuman',
+  settings: '/pengaturan',
   profile: '/profil',
   lecturerTasks: '/dosen/tugas',
   lecturerCourses: '/dosen/matkul',

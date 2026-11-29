@@ -5,7 +5,7 @@ import { useActivity } from '@/store/ActivityProvider';
 import { useCourseStore } from '@/store/CourseProvider';
 import type { Schedule } from '@/types';
 
-const STORAGE_KEY = '@kuliahku/schedules/v1';
+const STORAGE_KEY = '@kuliahku/schedules/v2';
 const DAYS = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 
 function splitCourseTime(value: string): [string, string] {
@@ -15,17 +15,21 @@ function splitCourseTime(value: string): [string, string] {
 }
 
 function buildSeedSchedules(courses: ReturnType<typeof useCourseStore>['courses']): Schedule[] {
-  return courses.map((course, index) => {
-    const [startTime, endTime] = splitCourseTime(course.time);
-    const dayOfWeek = DAYS.includes(course.day) ? course.day : DAYS[index % DAYS.length];
+  const slotTimes: { start: string; end: string }[] = [
+    { start: '06:00', end: '08:00' },
+    { start: '08:15', end: '10:15' },
+  ];
+  return courses.flatMap((course, index) => {
+    const dayIndex = Math.floor(index / slotTimes.length) % DAYS.length;
+    const slotIndex = index % slotTimes.length;
     return {
       id: `schedule-seed-${course.id}`,
       courseId: course.id,
       moduleNo: 1,
       moduleTitle: course.name,
-      dayOfWeek,
-      startTime,
-      endTime,
+      dayOfWeek: DAYS[dayIndex],
+      startTime: slotTimes[slotIndex].start,
+      endTime: slotTimes[slotIndex].end,
       room: course.room || 'Belum ditentukan',
     };
   });

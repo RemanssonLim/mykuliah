@@ -16,6 +16,8 @@ export type StudentProfile = {
   phone: string;
   university: string;
   course: string;
+  gender: string;
+  address: string;
 };
 
 const STORAGE_KEY = '@kuliahku/profiles/v1';
@@ -24,12 +26,13 @@ export const INITIAL_PROFILE: StudentProfile = {
   username: '2532001', password: 'kuliah123',
   className: '3TIMA', semester: '20261', email: '2532001.dummy@kuliahku.local',
   phone: '0812-0000-2501', university: 'Universitas Internasional Batam', course: 'Lab Pemrograman Mobile',
+  gender: 'Laki-laki', address: 'Batam, Kepulauan Riau',
 };
 const BUILT_IN_PROFILES: StudentProfile[] = [
   INITIAL_PROFILE,
-  { id: 'local-student-2', role: 'mahasiswa', username: '2532002', password: 'kuliah123', name: 'Nadia Putri', npm: '2532002', major: 'Teknologi Informasi', className: '3TIMA', semester: '20261', email: '2532002@kuliahku.local', phone: '', university: 'Universitas Internasional Batam', course: 'Lab Pemrograman Mobile' },
-  { id: 'local-lecturer', role: 'dosen', username: 'budi.santoso', password: 'budi123', name: 'Budi Santoso', npm: 'NIDN 10203040', major: 'Teknologi Informasi', className: 'Pengajar', semester: '20261', email: 'budi.santoso@kuliahku.local', phone: '', university: 'Universitas Internasional Batam', course: 'Pemrograman Web' },
-  { id: 'local-admin', role: 'admin', username: 'admin.kuliahku', password: 'admin123', name: 'Admin Kuliahku', npm: 'ADMIN', major: 'Teknologi Informasi', className: 'Admin', semester: '20261', email: 'admin@kuliahku.local', phone: '', university: 'Universitas Internasional Batam', course: 'Pengelolaan aplikasi' },
+  { id: 'local-student-2', role: 'mahasiswa', username: '2532002', password: 'kuliah123', name: 'Nadia Putri', npm: '2532002', major: 'Teknologi Informasi', className: '3TIMA', semester: '20261', email: '2532002@kuliahku.local', phone: '0812-0000-2502', university: 'Universitas Internasional Batam', course: 'Lab Pemrograman Mobile', gender: 'Perempuan', address: 'Batam, Kepulauan Riau' },
+  { id: 'local-lecturer', role: 'dosen', username: 'budi.santoso', password: 'budi123', name: 'Budi Santoso', npm: 'NIDN 10203040', major: 'Teknologi Informasi', className: 'Pengajar', semester: '20261', email: 'budi.santoso@kuliahku.local', phone: '0812-0000-2503', university: 'Universitas Internasional Batam', course: 'Pemrograman Web', gender: 'Laki-laki', address: 'Batam, Kepulauan Riau' },
+  { id: 'local-admin', role: 'admin', username: 'admin.kuliahku', password: 'admin123', name: 'Admin Kuliahku', npm: 'ADMIN', major: 'Teknologi Informasi', className: 'Admin', semester: '20261', email: 'admin@kuliahku.local', phone: '0812-0000-2504', university: 'Universitas Internasional Batam', course: 'Pengelolaan aplikasi', gender: 'Laki-laki', address: 'Batam, Kepulauan Riau' },
 ];
 
 type ProfileContextValue = {
@@ -81,8 +84,8 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
     if (hydrated) void AsyncStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 2, profiles, activeProfileId }));
   }, [profiles, activeProfileId, hydrated]);
   const updateProfile = useCallback((changes: Partial<StudentProfile>) => {
-    setProfiles((items) => items.map((item) => item.id === activeProfileId ? { ...item, email: changes.email ?? item.email, phone: changes.phone ?? item.phone } : item));
-    addActivity('Profil diperbarui', changes.email || changes.phone || 'Kontak');
+    setProfiles((items) => items.map((item) => item.id === activeProfileId ? { ...item, ...changes, id: item.id } : item));
+    addActivity('Profil diperbarui', changes.name || changes.email || changes.phone || 'Data diri');
   }, [activeProfileId, addActivity]);
   const updateProfileById = useCallback((id: string, changes: Partial<StudentProfile>) => {
     setProfiles((items) => items.map((item) => item.id === id ? { ...item, ...changes, id: item.id } : item));
